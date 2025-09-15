@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BAAC - Barangay Amungan AI Assistant</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #dc2626 0%, #ef4444 50%, #f87171 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 50px 20px;
+      text-align: center;
+      box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.25),
+        0 0 0 1px rgba(255, 255, 255, 0.1);
+      max-width: 350px;
+      width: 100%;
+      animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo {
+      width: 100px;
+      height: auto;
+      margin: 0 auto 24px;
+      display: block;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+      font-weight: 800;
+      color: #1f2937;
+      margin-bottom: 12px;
+      letter-spacing: -0.025em;
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: #6b7280;
+      margin-bottom: 30px;
+      font-weight: 500;
+      line-height: 1.6;
+    }
+
+    .qr-container {
+      margin: 30px 0;
+      padding: 20px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      display: inline-block;
+    }
+
+    .qr-code {
+      width: clamp(150px, 40vw, 220px);
+      height: auto;
+      display: block;
+    }
+
+    .redirect-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      color: white;
+      text-decoration: none;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 25px rgba(220, 38, 38, 0.3);
+      margin-top: 20px;
+    }
+
+    .redirect-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 40px rgba(220, 38, 38, 0.4);
+      background: linear-gradient(135deg, #b91c1c, #dc2626);
+    }
+
+    .redirect-link::after {
+      content: '→';
+      font-size: 1.2rem;
+      transition: transform 0.3s ease;
+    }
+
+    .redirect-link:hover::after {
+      transform: translateX(4px);
+    }
+
+    .countdown {
+      margin-top: 24px;
+      padding: 12px;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      border-radius: 12px;
+      color: #dc2626;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .floating-shapes {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .shape {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .shape:nth-child(1) {
+      width: 80px; height: 80px; top: 15%; left: 10%; animation-delay: 0s;
+    }
+    .shape:nth-child(2) {
+      width: 50px; height: 50px; top: 25%; right: 15%; animation-delay: 2s;
+    }
+    .shape:nth-child(3) {
+      width: 70px; height: 70px; bottom: 20%; left: 20%; animation-delay: 4s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-15px) rotate(180deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="floating-shapes">
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+  </div>
+
+  <div class="container">
+    <img src="logo.png" alt="BAAC Logo" class="logo">
+
+    <h1>BAAC</h1>
+    <p class="subtitle">
+      AI-Powered Assistant for Barangay Amungan<br>
+      Document Requests & Information Support
+    </p>
+
+    <div class="qr-container">
+      <canvas class="qr-code" id="qrcode"></canvas>
+    </div>
+
+    <a href="https://baac-zambales.onrender.com/" class="redirect-link" id="redirectLink">
+      Access BAAC Chatbot
+    </a>
+
+    <div class="countdown" id="countdown">
+      Redirecting automatically in <span id="timer">25</span> seconds...
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script>
+    // Generate QR Code
+    const qr = new QRious({
+      element: document.getElementById('qrcode'),
+      value: 'https://baac-zambales.onrender.com/',
+      size: 200,
+      foreground: '#dc2626',
+      background: 'white'
+    });
+
+    // Auto redirect countdown
+    let timeLeft = 25;
+    const timerElement = document.getElementById('timer');
+    const countdownElement = document.getElementById('countdown');
+    
+    const countdown = setInterval(() => {
+      timeLeft--;
+      timerElement.textContent = timeLeft;
+      
+      if (timeLeft <= 0) {
+        clearInterval(countdown);
+        window.location.href = 'https://baac-zambales.onrender.com/';
+      }
+    }, 1000);
+
+    // Manual redirect
+    document.getElementById('redirectLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      clearInterval(countdown);
+      countdownElement.innerHTML = '<span style="color: #059669;">Redirecting now...</span>';
+      setTimeout(() => {
+        window.location.href = 'https://baac-zambales.onrender.com/';
+      }, 500);
+    });
+  </script>
+</body>
+</html>
